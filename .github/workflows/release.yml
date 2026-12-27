@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -146,20 +147,20 @@ jobs:
             mkdir -p "$work/DEBIAN" "$work/usr/bin" "$work/usr/share/doc/taildesk"
             tar -xzf "artifacts/taildesk-linux-$arch/taildesk-linux-$arch.tar.gz" -C "$work" --strip-components=1
             install -m 755 "$work/taildesk" "$work/usr/bin/taildesk"
-            cat > "$work/DEBIAN/control" <<EOF
-            Package: taildesk
-            Version: $VERSION
-            Section: net
-            Priority: optional
-            Architecture: $arch
-            Depends: ca-certificates
-            Recommends: tailscaled, rustdesk
-            Maintainer: TailDesk contributors <noreply@example.com>
-            Description: TailDesk - Tailscale + RustDesk connector
-             Lightweight orchestrator that lists Tailscale peers, checks the
-             RustDesk direct-IP port, and launches the official RustDesk
-             client using a Tailscale IP and a stored password.
-            EOF
+            {
+              printf 'Package: taildesk\n'
+              printf 'Version: %s\n' "$VERSION"
+              printf 'Section: net\n'
+              printf 'Priority: optional\n'
+              printf 'Architecture: %s\n' "$arch"
+              printf 'Depends: ca-certificates\n'
+              printf 'Recommends: tailscaled, rustdesk\n'
+              printf 'Maintainer: TailDesk contributors <noreply@example.com>\n'
+              printf 'Description: TailDesk - Tailscale + RustDesk connector\n'
+              printf ' Lightweight orchestrator that lists Tailscale peers, checks the\n'
+              printf ' RustDesk direct-IP port, and launches the official RustDesk\n'
+              printf ' client using a Tailscale IP and a stored password.\n'
+            } > "$work/DEBIAN/control"
             cp THIRD_PARTY_NOTICES.md "$work/usr/share/doc/taildesk/notices"
             cp CHANGELOG.md "$work/usr/share/doc/taildesk/CHANGELOG"
             dpkg-deb --root-owner-group --build "$work" "dist/taildesk_${VERSION}_${arch}.deb"
