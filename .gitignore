@@ -1,0 +1,5 @@
+dist/
+taildesk-integration-bin
+*.test
+*.exe
+.DS_Store

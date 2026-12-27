@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="taildesk-token" content="__TAILDESK_TOKEN__">
+  <title>TailDesk</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+          <rect width="48" height="48" rx="14" fill="currentColor" opacity=".14"></rect>
+          <path d="M12 15h24v5H17v7h16v5H17v7h19v-5H17v-7h13v-5z" fill="currentColor"></path>
+        </svg>
+        <div>
+          <div class="brand-name">TailDesk</div>
+          <div class="brand-sub">Tailscale × RustDesk</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="conn-state" class="pill pill-neutral">连接中…</span>
+        <span class="version">v__TAILDESK_VERSION__</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <h1>一个面板，连接你的 Tailscale 设备</h1>
+          <p class="muted">Tailscale 提供私有加密网络，RustDesk 提供屏幕控制。TailDesk 只做一件事：找到设备、校验 21118、用保存的密码启动官方 RustDesk 直连。</p>
+        </div>
+        <div class="hero-badge" id="hero-badge">本地</div>
+      </section>
+
+      <section class="grid three" aria-label="状态">
+        <article class="card">
+          <h2>Tailscale</h2>
+          <div class="kv"><span>状态</span><strong id="ts-state">—</strong></div>
+          <div class="kv"><span>在线 / 总计</span><strong id="ts-count">—</strong></div>
+          <div class="kv"><span>版本</span><strong id="ts-version">—</strong></div>
+          <div class="kv"><span>本机</span><strong id="ts-self">—</strong></div>
+        </article>
+
+        <article class="card">
+          <h2>RustDesk</h2>
+          <div class="kv"><span>客户端</span><strong id="rd-state">—</strong></div>
+          <div class="kv"><span>版本</span><strong id="rd-version">—</strong></div>
+          <div class="kv"><span>直连端口</span><strong>21118</strong></div>
+          <div class="kv"><span>密码</span><strong id="rd-password">—</strong></div>
+          <button id="open-password" class="btn btn-ghost btn-sm" type="button" style="margin-top:10px">设置 / 更改密码</button>
+        </article>
+
+        <article class="card">
+          <h2>自动连接</h2>
+          <div class="kv"><span>默认目标</span><strong id="auto-target">—</strong></div>
+          <div class="kv"><span>开关</span><strong id="auto-state">—</strong></div>
+          <label for="default-target" class="hint">选择一个默认目标</label>
+          <select id="default-target" class="select"></select>
+          <p class="hint" id="auto-hint">只对一个目标自动连接，避免误开其他设备。</p>
+          <label class="switch">
+            <input type="checkbox" id="auto-toggle">
+            <span>启动/运行时自动连接</span>
+          </label>
+        </article>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>设备</h2>
+          <button id="refresh-devices" class="btn btn-ghost" type="button">刷新</button>
+        </div>
+        <div class="toolbar">
+          <input id="device-filter" class="input" type="search" placeholder="筛选设备 / IP / OS" aria-label="筛选设备">
+        </div>
+        <div id="device-list" class="device-list">
+          <div class="skeleton">正在读取 Tailscale…</div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>活动</h2>
+          <span class="hint">最近 50 条</span>
+        </div>
+        <div id="activity" class="activity"><div class="skeleton">正在读取…</div></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>诊断</h2>
+          <button id="refresh-doctor" class="btn btn-ghost" type="button">检查</button>
+        </div>
+        <div id="doctor" class="checks"><div class="skeleton">正在检查…</div></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>更新</h2>
+          <button id="refresh-updates" class="btn btn-ghost" type="button">检查更新</button>
+        </div>
+        <div id="updates" class="updates"><div class="skeleton">正在读取…</div></div>
+        <p class="hint">TailDesk 只检查官方 release，不自动覆盖安装。Tailscale/RustDesk 更新后，TailDesk 作为轻量 orchestrator 通常无需重新打包；如果 CLI/端口契约变化，诊断会提示 adapter 更新。</p>
+      </section>
+    </main>
+
+    <footer>
+      <span>本地服务，只绑定 127.0.0.1。</span>
+      <span>密码只存在钥匙串/用户文件，不进入日志。</span>
+    </footer>
+  </div>
+
+  <div id="password-modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="password-title">
+      <h2 id="password-title">RustDesk 永久密码</h2>
+      <p class="muted">填写 RustDesk 侧设置的同一个密码。不会显示、不会写入日志。</p>
+      <form id="password-form">
+        <label for="password-input">密码</label>
+        <input id="password-input" type="password" autocomplete="new-password" required>
+        <div class="modal-actions">
+          <button type="button" id="password-clear" class="btn btn-danger">清除</button>
+          <button type="button" id="password-cancel" class="btn btn-ghost">取消</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
