@@ -147,7 +147,21 @@ done
 - **Windows/Linux**：服务名/包路径/登录任务行为因版本/发行版变化；安装器应探测并给出明确错误，不假定统一。
 - **签名**：未公证/未签名的下载可能被 Gatekeeper/SmartScreen 拦截；不要用移除 quarantine 绕过。
 
-## 6. 复现
+## 6. GitHub 发布与 CI
+
+- GitHub 仓库：`DGameking/taildesk`（public）。
+- `v1.0.0` Release 已生成，资产包括：
+  - `taildesk-linux-amd64.tar.gz`、`taildesk-linux-arm64.tar.gz`
+  - `taildesk-windows-amd64.zip`（含 `taildesk.exe`、`install.ps1`、README）
+  - `taildesk-darwin-arm64.zip`、`taildesk-darwin-amd64.zip`
+  - `taildesk_1.0.0_amd64.deb`、`taildesk_1.0.0_arm64.deb`
+  - `checksums.txt`
+- 校验：`sha256sum -c checksums.txt` 全部 OK；Windows zip 含 3 个文件；deb control 版本/架构/描述正确，data 含 `/usr/bin/taildesk` 与文档。
+- CI：`main` 的 `test/ubuntu-latest`、`test/windows-latest`、`test/macos-latest` 通过；release 构建/测试/打包/发布成功（v1.0.0）。
+- 后续 `v1.0.1` 修正了 deb 包根目录多余的 `taildesk`/`README.txt`（只保留 `/usr/bin/taildesk` 和文档），并补充文档；不改变程序行为。
+- 发布资产未签名/未公证；macOS/Windows 分发前需要补签名/公证。
+
+## 7. 复现
 
 ```bash
 go test ./...

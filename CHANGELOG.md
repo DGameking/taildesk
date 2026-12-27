@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- Release 打包修正：`.deb` 只保留 `/usr/bin/taildesk` 和文档，移除根目录冗余二进制/README。
+- 补充 GitHub Release/CI 验证记录。
+- 未改变程序行为。
+
 ## 1.0.0
 
 - Tailscale peer discovery with Self filtering by Tailscale IP sets.

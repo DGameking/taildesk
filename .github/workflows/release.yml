@@ -147,6 +147,7 @@ jobs:
             mkdir -p "$work/DEBIAN" "$work/usr/bin" "$work/usr/share/doc/taildesk"
             tar -xzf "artifacts/taildesk-linux-$arch/taildesk-linux-$arch.tar.gz" -C "$work" --strip-components=1
             install -m 755 "$work/taildesk" "$work/usr/bin/taildesk"
+            rm -f "$work/taildesk" "$work/README.txt"
             {
               printf 'Package: taildesk\n'
               printf 'Version: %s\n' "$VERSION"

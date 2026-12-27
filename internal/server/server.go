@@ -74,9 +74,11 @@ func (s *Server) Handler() http.Handler {
 	}
 	mux.HandleFunc("/api/", s.withAuth(s.handleAPI))
 	mux.HandleFunc("/app.js", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
 		http.ServeFileFS(w, r, sub, "app.js")
 	})
 	mux.HandleFunc("/styles.css", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
 		http.ServeFileFS(w, r, sub, "styles.css")
 	})
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {

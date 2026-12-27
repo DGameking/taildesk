@@ -106,5 +106,5 @@ TailDesk 代码 MIT（见 `LICENSE`）。Tailscale 客户端 BSD-3-Clause；Rust
 ## 状态
 
 - 已实现：CLI、Web UI、测试、跨平台构建、安装脚本/打包流程。
-- 已验证：Go 测试/集成（fake）、macOS 状态/列表、5 目标交叉构建。
-- 待实机：真实 RustDesk 会话、Windows/Linux 安装与登录后自启、签名/公证、GitHub Release 资产验证（以 Release 页/CI 为准）。
+- 已验证：Go 测试/集成（fake）、macOS 状态/列表、5 目标交叉构建；GitHub Actions CI/Release 通过；v1.0.0 资产已校验（v1.0.1 清理 deb 根目录冗余文件）。
+- 待实机：真实 RustDesk 会话、Windows/Linux 安装与登录后自启、签名/公证。
