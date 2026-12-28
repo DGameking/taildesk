@@ -161,6 +161,7 @@ done
 - 后续 `v1.0.1` 修正了 deb 包根目录多余的 `taildesk`/`README.txt`（只保留 `/usr/bin/taildesk` 和文档），并补充文档；不改变程序行为。
 - `v1.0.2` 修复 Web UI API 封层未解包（仪表盘空白/旧状态），并为 `/app.js`、`styles.css` 加缓存版本/不缓存；Linux 安装脚本校验 URL 与 retry 行为已修正。
 - 浏览器验证（假环境）：页面显示 `test-mac · 100.0.0.1`、`1/1`、RustDesk 1.5.5、1 张设备卡；活动/诊断/更新区块可渲染。真实目标会话仍未做。
+- 针对用户截图修复：截图中“密码未设置/待设置”是 UI 读取 `passwordSet` 而 API 为 `password_set` 所致；“活动 正在读取…”是 `$("#activity")` 与按 id 查找的 `$` 不匹配所致；已改为 `password_set` 与 `$("activity")`，并提升资源版本。复测显示“已设置”、“21118 可达”、“连接”、“暂无活动”，无错误 toast。
 - 发布资产未签名/未公证；macOS/Windows 分发前需要补签名/公证。
 
 ## 7. 复现

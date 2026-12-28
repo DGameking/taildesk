@@ -57,7 +57,7 @@
 
     $("rd-state").textContent = rd.installed ? "已安装" : "未安装";
     $("rd-version").textContent = rd.version || "未知";
-    $("rd-password").textContent = cfg.passwordSet ? "已设置" : "未设置";
+    $("rd-password").textContent = cfg.password_set ? "已设置" : "未设置";
 
     $("auto-target").textContent = cfg.default_target || "未设置";
     $("auto-state").textContent = cfg.auto_connect ? "已开启" : "已关闭";
@@ -67,7 +67,7 @@
     if (!ts.running) {
       setPill($("conn-state"), "Tailscale 未运行", "pill pill-fail");
       $("hero-badge").textContent = "Tailscale 未连接";
-    } else if (!cfg.passwordSet) {
+    } else if (!cfg.password_set) {
       setPill($("conn-state"), "待设置 RustDesk 密码", "pill pill-warn");
       $("hero-badge").textContent = "需要设置密码";
     } else if ((ts.online ?? 0) === 0) {
@@ -150,13 +150,13 @@
       connect.type = "button";
       const canConnect = d.online && d.port_open;
       connect.className = "btn btn-primary btn-sm";
-      connect.textContent = !state.status?.config?.passwordSet
+      connect.textContent = !state.status?.config?.password_set
         ? "设置密码后连接"
         : (canConnect ? "连接" : (d.online ? "端口不可达" : "离线"));
-      connect.disabled = !canConnect && !!state.status?.config?.passwordSet;
-      if (!state.status?.config?.passwordSet) connect.disabled = false;
+      connect.disabled = !canConnect && !!state.status?.config?.password_set;
+      if (!state.status?.config?.password_set) connect.disabled = false;
       connect.addEventListener("click", () => {
-        if (!state.status?.config?.passwordSet) {
+        if (!state.status?.config?.password_set) {
           openPassword();
           return;
         }
@@ -284,7 +284,7 @@
   }
 
   function renderActivity(actions) {
-    const box = $("#activity");
+    const box = $("activity");
     if (!box) return;
     box.innerHTML = "";
     if (!actions || actions.length === 0) {
@@ -356,7 +356,7 @@
   }
 
   async function connect(device) {
-    if (!state.status?.config?.passwordSet) {
+    if (!state.status?.config?.password_set) {
       openPassword();
       return;
     }
