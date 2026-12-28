@@ -51,12 +51,11 @@ else
 fi
 
 info "==> Downloading $URL"
-curl -fL --retry 3 --retry-delay 2 "$URL" -o "$TMP/$ARCHIVE"
+curl -fL --connect-timeout 10 --max-time 300 "$URL" -o "$TMP/$ARCHIVE"
 
-if [ -f "$TMP/checksums.txt" ]; then :; fi
 # Optional checksum: fetch the release checksums file when present.
-CHECKSUM_URL="https://github.com/${REPO}/releases/${TAG}/download/checksums.txt"
-if curl -fsSL --retry 2 "$CHECKSUM_URL" -o "$TMP/checksums.txt" 2>/dev/null; then
+CHECKSUM_URL="https://github.com/${REPO}/releases/download/${TAG}/checksums.txt"
+if curl -fsSL --connect-timeout 10 --max-time 30 "$CHECKSUM_URL" -o "$TMP/checksums.txt" 2>/dev/null; then
   (cd "$TMP" && grep -F "  $ARCHIVE" checksums.txt | sha256sum -c -)
 fi
 
@@ -111,11 +110,11 @@ WantedBy=default.target
 EOF
 
 info "==> Enabling taildesk.service"
-if command -v systemctl >/dev/null 2>&1; then
+if [ "$(uname -s)" = "Linux" ] && command -v systemctl >/dev/null 2>&1; then
   systemctl --user daemon-reload
   systemctl --user enable --now taildesk.service
 else
-  echo "warning: systemctl not found; start manually: $INSTALL_DIR/$BIN_NAME ui" >&2
+  echo "warning: systemd user service unavailable; start manually: $INSTALL_DIR/$BIN_NAME ui" >&2
 fi
 
 echo

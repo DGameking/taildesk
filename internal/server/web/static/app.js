@@ -23,7 +23,12 @@
     });
     let data = null;
     try { data = await res.json(); } catch { /* ignore */ }
-    return { ok: res.ok && data?.ok !== false, status: res.status, data };
+    const ok = res.ok && data?.ok !== false;
+    let payload = data;
+    if (payload && typeof payload === "object" && payload.ok !== false && Object.prototype.hasOwnProperty.call(payload, "data")) {
+      payload = payload.data;
+    }
+    return { ok, status: res.status, data: payload };
   }
 
   function toast(message, isError = false) {

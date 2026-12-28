@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2
+
+- Web UI 修复：API 返回 `{"ok":true,"data":...}` 封层时未解包，导致仪表盘保持空/旧状态；现在 `api()` 统一解包，真实/假环境均可渲染设备与状态。
+- Web UI 资源增加 `?v=2` 和 `no-store`，避免浏览器缓存旧 JS/CSS。
+- Linux 安装脚本修复 checksum URL（`/releases/download/...`），去掉会触发下载挂起的 `curl --retry`，并在非 Linux 环境避免误调用 systemd。
+- 不改变程序行为；Web UI 与安装脚本修复。
+
 ## 1.0.1
 
 - Release 打包修正：`.deb` 只保留 `/usr/bin/taildesk` 和文档，移除根目录冗余二进制/README。

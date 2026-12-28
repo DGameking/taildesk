@@ -159,6 +159,8 @@ done
 - 校验：`sha256sum -c checksums.txt` 全部 OK；Windows zip 含 3 个文件；deb control 版本/架构/描述正确，data 含 `/usr/bin/taildesk` 与文档。
 - CI：`main` 的 `test/ubuntu-latest`、`test/windows-latest`、`test/macos-latest` 通过；release 构建/测试/打包/发布成功（v1.0.0）。
 - 后续 `v1.0.1` 修正了 deb 包根目录多余的 `taildesk`/`README.txt`（只保留 `/usr/bin/taildesk` 和文档），并补充文档；不改变程序行为。
+- `v1.0.2` 修复 Web UI API 封层未解包（仪表盘空白/旧状态），并为 `/app.js`、`styles.css` 加缓存版本/不缓存；Linux 安装脚本校验 URL 与 retry 行为已修正。
+- 浏览器验证（假环境）：页面显示 `test-mac · 100.0.0.1`、`1/1`、RustDesk 1.5.5、1 张设备卡；活动/诊断/更新区块可渲染。真实目标会话仍未做。
 - 发布资产未签名/未公证；macOS/Windows 分发前需要补签名/公证。
 
 ## 7. 复现
